@@ -97,13 +97,16 @@ The following tables list the configurable parameters of the NetBird chart and t
 
 | Parameter                                | Description                                                      | Default                  |
 | ---------------------------------------- | ---------------------------------------------------------------- | ------------------------ |
-| `server.config.store.engine`             | Store engine (sqlite, postgres, mysql)                           | `sqlite`                 |
-| `server.config.store.dsn`                | Connection string for postgres/mysql                             | `""`                     |
+| `server.config.store.engine`             | Store engine (sqlite, postgres)                                  | `sqlite`                 |
+| `server.config.store.dsn`                | Connection string for postgres                                   | `""`                     |
 | `server.config.store.encryptionKey`      | Encryption key for data store                                    | `${NB_ENCRYPTION_KEY}`   |
 | `server.config.store.file`               | Custom SQLite file path (defaults to `{dataDir}/store.db`)       | `""`                     |
 | `server.config.activityStore.engine`     | Activity events store engine (sqlite, postgres)                  | `""`                     |
 | `server.config.activityStore.dsn`        | Activity events store connection string                          | `""`                     |
 | `server.config.activityStore.file`       | Custom activity events SQLite path (defaults to `{dataDir}/events.db`) | `""`               |
+| `server.config.accessLogStore.engine`    | Reverse proxy access log store engine (sqlite, postgres); empty follows the main store | `""` |
+| `server.config.accessLogStore.dsn`       | Dedicated postgres connection string for access logs             | `""`                     |
+| `server.config.accessLogStore.file`      | Custom access-log SQLite path (defaults to `{dataDir}/access_logs.db`) | `""`                |
 | `server.config.authStore.engine`         | Embedded IdP store engine (sqlite3, postgres)                    | `""`                     |
 | `server.config.authStore.dsn`            | Embedded IdP store connection string                             | `""`                     |
 | `server.config.authStore.file`           | Custom embedded IdP SQLite path (defaults to `{dataDir}/idp.db`) | `""`                     |
@@ -113,6 +116,20 @@ The following tables list the configurable parameters of the NetBird chart and t
 | `server.config.reverseProxy.accessLogRetentionDays` | HTTP access log retention in days; negative disables cleanup | `0`             |
 | `server.config.reverseProxy.accessLogCleanupIntervalHours` | Access-log cleanup interval in hours                 | `0`                      |
 | `server.config.agentNetwork.pricingDefaultsFile` | Default LLM pricing table path (relative to dataDir)     | `""`                     |
+
+### Server Peer Authentication
+
+NetBird 0.85+ can bind Signal and Relay tokens to the peer's WireGuard and auth keys. Peer
+authentication is off by default; enabling it replaces the legacy `authSecret` for the local relay.
+The combined server generates the Ed25519 signing key when `signingKeyFile` is set and the file does
+not exist, so the path must live on a persistent volume.
+
+| Parameter                                | Description                                                      | Default                  |
+| ---------------------------------------- | ---------------------------------------------------------------- | ------------------------ |
+| `server.config.peerAuth.signingKeyFile`  | PEM PKCS#8 Ed25519 signing key; empty keeps peer auth off        | `""`                     |
+| `server.config.peerAuth.hostnames`       | Hostnames accepted in proofs (empty: the exposed address host)   | `[]`                     |
+| `server.config.peerAuth.required`        | Refuse peers without a bound token; remove `authSecret`           | `false`                  |
+| `server.config.peerAuth.checkTime`       | Refuse proofs signed more than 10 minutes from the local clock   | `false`                  |
 
 ### Server Init Container
 
@@ -190,7 +207,7 @@ server:
 | `dashboard.enabled`              | Enable dashboard component                    | `true`               |
 | `dashboard.replicaCount`         | Number of dashboard replicas                  | `1`                  |
 | `dashboard.image.repository`     | Dashboard image repository                    | `netbirdio/dashboard`|
-| `dashboard.image.tag`            | Dashboard image tag                           | `v2.94.0`            |
+| `dashboard.image.tag`            | Dashboard image tag                           | `v2.101.0`           |
 | `dashboard.image.pullPolicy`     | Image pull policy                             | `IfNotPresent`       |
 | `dashboard.containerPort`        | Container port                                | `8080`               |
 

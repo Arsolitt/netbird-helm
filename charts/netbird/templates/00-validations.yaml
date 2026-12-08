@@ -4,6 +4,14 @@
 {{- if and .Values.server.enabled .Values.signal.enabled -}}
 {{- fail "Cannot enable both server (unified mode) and signal (microservice mode). Choose one deployment mode." -}}
 {{- end -}}
+{{- if and .Values.server.enabled .Values.server.config.peerAuth.required -}}
+{{- if not .Values.server.config.peerAuth.signingKeyFile -}}
+{{- fail "server.config.peerAuth.required needs server.config.peerAuth.signingKeyFile." -}}
+{{- end -}}
+{{- if and .Values.server.config.authSecret (not .Values.server.config.relays.addresses) -}}
+{{- fail "server.config.authSecret and server.config.peerAuth.required are mutually exclusive for the local relay: remove authSecret." -}}
+{{- end -}}
+{{- end -}}
 {{- if .Values.relay.instances -}}
 {{- if not (kindIs "slice" .Values.relay.instances) -}}
 {{- fail "relay.instances must be a list." -}}

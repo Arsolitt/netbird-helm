@@ -14,7 +14,7 @@ This chart supports both unified server mode and microservice mode for flexible 
 - **Microservice Mode** - Separate deployments for management, signal, and relay (recommended)
 - **Dashboard** - Web UI for managing peers and networks
 - **Multiple IDP Support** - Auth0, Google, Okta, Authentik, and more
-- **Persistent Storage** - SQLite, PostgreSQL, or MySQL backends
+- **Persistent Storage** - SQLite or PostgreSQL backends
 - **Ingress Configuration** - HTTP and gRPC ingress support
 - **Prometheus Metrics** - Optional ServiceMonitor for Prometheus Operator
 

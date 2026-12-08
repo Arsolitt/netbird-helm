@@ -1,0 +1,8 @@
+# MUST fail the render (not the schema): peerAuth.required has no signing key, so
+# the combined server would refuse to start. The validations template refuses it.
+#
+# expect-error: server.config.peerAuth.required needs server.config.peerAuth.signingKeyFile
+server:
+  config:
+    peerAuth:
+      required: true

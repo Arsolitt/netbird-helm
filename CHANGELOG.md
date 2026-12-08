@@ -14,6 +14,31 @@ the section was opened.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.6.0] - 2026-12-08
+
+### Added
+
+- **NetBird 0.85 combined-config keys** in the `server.config` passthrough:
+  `accessLogStore` (`engine`, `dsn`, `file`), which lets the reverse-proxy access log use its own
+  sqlite file or a dedicated postgres database, and `peerAuth` (`signingKeyFile`, `hostnames`,
+  `required`, `checkTime`), which binds Signal and Relay tokens to the peer's WireGuard and auth
+  keys. Peer authentication is off by default; the combined server generates the Ed25519 signing
+  key when `signingKeyFile` is set and the file does not exist. The chart refuses
+  `peerAuth.required` without `signingKeyFile`, and `peerAuth.required` combined with a legacy
+  `authSecret` for the local relay, before the server would exit at startup.
+
+### Changed
+
+- **Image bumps:** the NetBird components (unified `netbird-server`, `management`, `signal`, `relay`)
+  to 0.85.0, and the dashboard default tag to `v2.101.0` (WASM client v0.85.0, ML-KEM settings).
+- `server.config.authSecret` now documents that 0.85's `peerAuth.required` can replace it for the
+  local relay.
+
+### Removed
+
+- **MySQL store engine support.** NetBird 0.85 accepts only `sqlite` and `postgres`; the values
+  comments and README no longer advertise MySQL, and `store.engine: mysql` fails at startup.
+
 ## [3.5.0] - 2026-10-05
 
 ### Added

@@ -797,7 +797,7 @@ server:
         ##
         awsRoute53: false
 
-    ## @param server.config.authSecret Shared secret for relay authentication. Use ${VAR} for envsubst.
+    ## @param server.config.authSecret Shared secret for relay authentication. Use ${VAR} for envsubst. NetBird 0.85+ can replace it with peerAuth.required.
     ##
     authSecret: "${NB_AUTH_SECRET}"
 
@@ -863,11 +863,11 @@ server:
 
     ## Store configuration
     store:
-      ## @param server.config.store.engine Store engine: sqlite, postgres, or mysql.
+      ## @param server.config.store.engine Store engine: sqlite or postgres.
       ##
       engine: "sqlite"
 
-      ## @param server.config.store.dsn Connection string for postgres or mysql. Use ${VAR} for envsubst.
+      ## @param server.config.store.dsn Connection string for postgres. Use ${VAR} for envsubst.
       ##
       dsn: ""
 
@@ -890,6 +890,22 @@ server:
       dsn: ""
 
       ## @param server.config.activityStore.file Custom SQLite file path (optional, defaults to {dataDir}/events.db).
+      ##
+      file: ""
+
+    ## Reverse proxy access log store configuration (optional). Without an engine it
+    ## follows the main store: sqlite uses its own file in dataDir, postgres reuses
+    ## the store DSN with a separate connection pool.
+    accessLogStore:
+      ## @param server.config.accessLogStore.engine Access log store engine: sqlite or postgres. Empty follows the main store.
+      ##
+      engine: ""
+
+      ## @param server.config.accessLogStore.dsn Connection string for a dedicated postgres database. Use ${VAR} for envsubst.
+      ##
+      dsn: ""
+
+      ## @param server.config.accessLogStore.file Custom SQLite file path (optional, defaults to {dataDir}/access_logs.db).
       ##
       file: ""
 
@@ -920,6 +936,28 @@ server:
       ## @param server.config.agentNetwork.pricingDefaultsFile Path to the YAML file with the default LLM pricing table. Relative paths resolve against dataDir.
       ##
       pricingDefaultsFile: ""
+
+    ## Peer authentication for Signal and Relay, bound to the peer's WireGuard and
+    ## auth keys (NetBird 0.85+, off by default). The combined server generates the
+    ## signing key when the file does not exist; the local Signal and Relay verify
+    ## the tokens with the derived public key. Enabling it replaces the legacy
+    ## authSecret for the local relay.
+    peerAuth:
+      ## @param server.config.peerAuth.signingKeyFile Management PEM PKCS#8 Ed25519 signing key. Empty keeps peer auth off.
+      ##
+      signingKeyFile: ""
+
+      ## @param server.config.peerAuth.hostnames Hostnames the local Relay and Signal accept in proofs. Empty accepts any of the exposed address host.
+      ##
+      hostnames: []
+
+      ## @param server.config.peerAuth.required Refuse peers that present no bound token; remove authSecret when enabled.
+      ##
+      required: false
+
+      ## @param server.config.peerAuth.checkTime Refuse proofs signed more than 10 minutes from the local clock; enable only with synced peer clocks.
+      ##
+      checkTime: false
 
   ## Init container for envsubst processing
   initContainer:
@@ -1188,7 +1226,7 @@ dashboard:
     pullPolicy: IfNotPresent
 
     ## @param dashboard.image.tag image tag (immutable tags are recommended)
-    tag: "v2.94.0"
+    tag: "v2.101.0"
 
   ## @param dashboard.imagePullSecrets image pull secrets
   imagePullSecrets: []

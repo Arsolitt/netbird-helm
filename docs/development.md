@@ -27,7 +27,7 @@ netbird-helm/
 │   ├── dependabot.yml             # weekly, grouped GitHub Actions updates
 │   └── PULL_REQUEST_TEMPLATE.md   # what changed / how it was verified / checklist
 ├── charts/netbird/                # the chart
-│   ├── Chart.yaml                 # name netbird, version 3.5.0, appVersion 0.80.0
+│   ├── Chart.yaml                 # name netbird, version 3.5.0, appVersion 0.85.0
 │   ├── values.yaml                # defaults
 │   ├── values.schema.json         # applied by every helm command
 │   ├── README.md                  # canonical value reference; ships inside the packaged chart

@@ -99,6 +99,18 @@ data:
         file: {{ . | quote }}
         {{- end }}
       {{- end }}
+      {{- if or .Values.server.config.accessLogStore.engine .Values.server.config.accessLogStore.dsn .Values.server.config.accessLogStore.file }}
+      accessLogStore:
+        {{- with .Values.server.config.accessLogStore.engine }}
+        engine: {{ . | quote }}
+        {{- end }}
+        {{- with .Values.server.config.accessLogStore.dsn }}
+        dsn: {{ . | quote }}
+        {{- end }}
+        {{- with .Values.server.config.accessLogStore.file }}
+        file: {{ . | quote }}
+        {{- end }}
+      {{- end }}
       {{- if .Values.server.config.authStore.engine }}
       authStore:
         engine: {{ .Values.server.config.authStore.engine | quote }}
@@ -132,5 +144,21 @@ data:
       {{- with .Values.server.config.agentNetwork.pricingDefaultsFile }}
       agentNetwork:
         pricingDefaultsFile: {{ . | quote }}
+      {{- end }}
+      {{- if or .Values.server.config.peerAuth.signingKeyFile .Values.server.config.peerAuth.hostnames .Values.server.config.peerAuth.required .Values.server.config.peerAuth.checkTime }}
+      peerAuth:
+        {{- with .Values.server.config.peerAuth.signingKeyFile }}
+        signingKeyFile: {{ . | quote }}
+        {{- end }}
+        {{- with .Values.server.config.peerAuth.hostnames }}
+        hostnames:
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.server.config.peerAuth.required }}
+        required: true
+        {{- end }}
+        {{- if .Values.server.config.peerAuth.checkTime }}
+        checkTime: true
+        {{- end }}
       {{- end }}
 {{- end -}}

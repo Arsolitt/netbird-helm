@@ -751,6 +751,21 @@
             }
           }
         },
+        "accessLogStore": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "engine": {
+              "type": "string"
+            },
+            "dsn": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            }
+          }
+        },
         "authStore": {
           "type": "object",
           "additionalProperties": true,
@@ -808,6 +823,30 @@
           "properties": {
             "pricingDefaultsFile": {
               "type": "string"
+            }
+          }
+        },
+        "peerAuth": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "signingKeyFile": {
+              "type": "string"
+            },
+            "hostnames": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "checkTime": {
+              "type": "boolean"
             }
           }
         }
