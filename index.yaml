@@ -2,6 +2,17 @@ apiVersion: v1
 entries:
   netbird:
   - apiVersion: v2
+    appVersion: 0.86.1
+    created: "2026-12-28T16:32:56.69952638Z"
+    description: NetBird VPN management platform
+    digest: 0279a382aa618da05d52c7d096efe9962d41a40987f79513473b3ba68e7ee320
+    icon: https://images.crunchbase.com/image/upload/c_pad,h_256,w_256,f_auto,q_auto:eco,dpr_1/kuu5tm1wt09ztp6ctlag
+    name: netbird
+    type: application
+    urls:
+    - https://github.com/Arsolitt/netbird-helm/releases/download/v3.7.0/netbird-3.7.0.tgz
+    version: 3.7.0
+  - apiVersion: v2
     appVersion: 0.85.0
     created: "2026-12-08T09:18:18.91969886Z"
     description: NetBird VPN management platform
@@ -111,4 +122,4 @@ entries:
     urls:
     - https://github.com/Arsolitt/netbird-helm/releases/download/netbird-2.3.0/netbird-2.3.0.tgz
     version: 2.3.0
-generated: "2026-12-08T09:18:18.919736056Z"
+generated: "2026-12-28T16:32:56.699595914Z"
