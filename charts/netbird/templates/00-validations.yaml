@@ -29,5 +29,20 @@
 {{- if and $stun.enabled (not ($stun.ports | default list)) -}}
 {{- fail (printf "relay.instances[%d]: stun.ports must not be empty when stun.enabled is true." $i) -}}
 {{- end -}}
+{{- $quic := $inst.quic | default dict -}}
+{{- if $quic.enabled -}}
+{{- $service := $inst.service | default dict -}}
+{{- if eq $service.name "quic" -}}
+{{- fail (printf "relay.instances[%d]: service.name cannot be \"quic\" when quic.enabled is true." $i) -}}
+{{- end -}}
+{{- if $stun.enabled -}}
+{{- $containerPort := $inst.containerPort | default 33080 | int -}}
+{{- range $port := $stun.ports -}}
+{{- if eq (int $port) $containerPort -}}
+{{- fail (printf "relay.instances[%d]: stun.ports cannot include UDP port %d used by QUIC." $i $containerPort) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}

@@ -48,7 +48,7 @@ spec:
         - name: {{ .Chart.Name }}-signal
           securityContext:
             {{- toYaml .Values.signal.securityContext | nindent 12 }}
-          image: "{{ .Values.signal.image.repository }}:{{ .Values.signal.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "netbird.image" (printf "%s:%v" .Values.signal.image.repository (.Values.signal.image.tag | default .Chart.AppVersion)) | quote }}
           imagePullPolicy: {{ .Values.signal.image.pullPolicy }}
           {{- if .Values.signal.metrics.enabled }}
           args:

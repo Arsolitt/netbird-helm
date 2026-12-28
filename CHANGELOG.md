@@ -14,6 +14,21 @@ the section was opened.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.7.0] - 2026-12-28
+
+### Added
+
+- Set `relay.instances[].quic.enabled` to `true` to expose UDP alongside TCP on the same standalone relay Service port. The relay must terminate TLS. QUIC exposure is off by default.
+
+### Changed
+
+- Updated NetBird to `0.86.1` and Dashboard to `v2.104.0`, including the Exit Nodes menu and account selection for peer login. The five default NetBird images are pinned by digest. Custom repositories and tags keep their own image references.
+- Documented standalone relay TLS policies and the relay token lifetime: `12h` by default, with a `1m` minimum for positive values.
+
+### Fixed
+
+- A custom relay Service port name now routes TCP traffic to the pod's `http` port.
+
 ## [3.6.0] - 2026-12-08
 
 ### Added

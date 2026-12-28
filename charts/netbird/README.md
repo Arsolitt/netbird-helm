@@ -21,6 +21,8 @@ Separate deployments for each component:
 
 The following tables list the configurable parameters of the NetBird chart and their default values.
 
+The five default NetBird images use an upstream version tag and a multi-platform SHA-256 digest. If you change the repository or tag, the chart leaves your image reference unpinned unless you supply a digest in the tag (`version@sha256:…`).
+
 ### Global Configuration
 
 | Parameter              | Description                           | Default |
@@ -52,7 +54,7 @@ The following tables list the configurable parameters of the NetBird chart and t
 | `server.config.stunPorts`                | STUN server ports                                                | `[]`                     |
 | `server.config.stuns`                    | External STUN servers (list of `{uri}`); disables the local STUN server | `[]`              |
 | `server.config.relays.addresses`         | External relay addresses; disables the local relay server        | `[]`                     |
-| `server.config.relays.credentialsTTL`    | External relay credentials TTL                                   | `""`                    |
+| `server.config.relays.credentialsTTL`    | External relay token lifetime, including signed peer tokens. Unset or nonpositive: `12h`. Positive values below `1m` become `1m`. | `""` |
 | `server.config.relays.secret`            | External relay shared secret                                     | `""`                    |
 | `server.config.signalUri`                | External signal server URI; disables the local signal server     | `""`                     |
 | `server.config.metricsPort`              | Metrics endpoint port                                            | `9090`                   |
@@ -207,7 +209,7 @@ server:
 | `dashboard.enabled`              | Enable dashboard component                    | `true`               |
 | `dashboard.replicaCount`         | Number of dashboard replicas                  | `1`                  |
 | `dashboard.image.repository`     | Dashboard image repository                    | `netbirdio/dashboard`|
-| `dashboard.image.tag`            | Dashboard image tag                           | `v2.101.0`           |
+| `dashboard.image.tag`            | Dashboard image tag                           | `v2.104.0`           |
 | `dashboard.image.pullPolicy`     | Image pull policy                             | `IfNotPresent`       |
 | `dashboard.containerPort`        | Container port                                | `8080`               |
 
@@ -268,17 +270,15 @@ server:
 
 The relay is active when `relay.instances` is non-empty; each instance gets its own Deployment, Service, STUN Service, and Ingress.
 
-Each instance that should run needs the upstream relay's required environment variables:
-`NB_LISTEN_ADDRESS` (matching `containerPort`), `NB_EXPOSED_ADDRESS` and `NB_AUTH_SECRET`; the relay
-container exits at startup without them (see `ci/` for working examples). `strategy` defaults to
-`{type: Recreate}` when omitted.
+Set `NB_LISTEN_ADDRESS` to match `containerPort` and `NB_EXPOSED_ADDRESS` to the address peers reach. Provide `NB_AUTH_SECRET` for legacy tokens. If you require signed peer tokens instead, set `NB_PEER_AUTH_REQUIRED` and `NB_PEER_AUTH_PUBLIC_KEYS` and omit `NB_AUTH_SECRET`.
 
 | Parameter                                    | Description                                                       | Default          |
 | -------------------------------------------- | ----------------------------------------------------------------- | ---------------- |
 | `relay.instances`                            | List of relay instance configurations                             | `[]`             |
 | `relay.instances[].name`                     | Instance name (required, must be unique)                          | —                |
 | `relay.instances[].replicaCount`             | Number of replicas for the instance                               | `1`              |
-| `relay.instances[].containerPort`            | HTTP container port                                               | `33080`          |
+| `relay.instances[].containerPort`            | Relay listener port (TCP and, optionally, UDP)                     | `33080`          |
+| `relay.instances[].quic.enabled`             | Expose UDP on the same Service port as TCP                         | `false`          |
 | `relay.instances[].strategy`                 | Deployment strategy; defaults to `{type: Recreate}` when omitted  | `{type: Recreate}` |
 | `relay.instances[].metrics.enabled`          | Expose metrics port and set `NB_METRICS_PORT`                     | `false`          |
 | `relay.instances[].metrics.port`             | Metrics port                                                      | `9090`           |
@@ -298,6 +298,50 @@ container exits at startup without them (see `ci/` for working examples). `strat
 | `relay.instances[].env`                      | Environment variables for the instance                            | `{}`             |
 | `relay.instances[].envRaw`                   | Raw environment variable sections for the instance                | `[]`             |
 | `relay.instances[].envFromSecret`            | Environment variables from secrets for the instance               | `{}`             |
+
+#### Standalone relay transport
+
+Set `quic.enabled: true` on an instance to publish `service.port` over both TCP and UDP. Both protocols forward to `containerPort`. The relay needs its own TLS certificate to start the QUIC listener. An HTTP Ingress alone cannot forward UDP. Use a load balancer that supports both protocols on the same port, or forward UDP separately to the Service.
+
+This example uses existing Secrets for the certificate and the shared relay secret:
+
+```yaml
+relay:
+  instances:
+    - name: edge
+      quic:
+        enabled: true
+      service:
+        type: LoadBalancer
+        port: 443
+      env:
+        NB_LISTEN_ADDRESS: ":33080"
+        NB_EXPOSED_ADDRESS: "rels://relay.example.com:443"
+        NB_TLS_CERT_FILE: /etc/relay/tls.crt
+        NB_TLS_KEY_FILE: /etc/relay/tls.key
+      envFromSecret:
+        NB_AUTH_SECRET: relay-auth/secret
+      volumeMounts:
+        - name: tls
+          mountPath: /etc/relay
+          readOnly: true
+      volumes:
+        - name: tls
+          secret:
+            secretName: relay-tls
+```
+
+With QUIC enabled, the UDP Service port name `quic` is reserved and STUN must use different UDP ports from `containerPort`. NetBird 0.86 peers and relays negotiate a reliable QUIC control stream. Older peers keep using datagrams.
+
+Set these optional variables in `relay.instances[].env`:
+
+| Variable | Effect when set to `"true"` |
+| --- | --- |
+| `NB_RELAY_FORCE_TLS13` | Require TLS 1.3 on the relay's TLS listeners. |
+| `NB_RELAY_FORCE_PQ_CONN` | Require TLS 1.3 with hybrid ML-KEM key exchange. Clients older than 0.60.3 and proxies without ML-KEM cannot connect. |
+| `NB_RELAY_DISABLE_QUIC_CTRL_STREAM` | Use datagrams for control messages even when both ends support streams. |
+
+If a proxy terminates WebSocket TLS, enforce the TLS policy there. The relay inside the unified server uses WebSocket only and ignores the standalone TLS settings.
 
 ### Resource Configuration
 

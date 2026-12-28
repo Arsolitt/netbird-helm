@@ -89,7 +89,7 @@ spec:
         - name: {{ .Chart.Name }}-server
           securityContext:
             {{- toYaml .Values.server.securityContext | nindent 12 }}
-          image: "{{ .Values.server.image.repository }}:{{ .Values.server.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "netbird.image" (printf "%s:%v" .Values.server.image.repository (.Values.server.image.tag | default .Chart.AppVersion)) | quote }}
           imagePullPolicy: {{ .Values.server.image.pullPolicy }}
           command: ["/go/bin/netbird-server"]
           args:

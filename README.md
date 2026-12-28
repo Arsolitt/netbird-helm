@@ -13,6 +13,7 @@ This chart supports both unified server mode and microservice mode for flexible 
 - **Unified Server Mode** - Single deployment with management, signal, relay and STUN (requires a complete `server.config`)
 - **Microservice Mode** - Separate deployments for management, signal, and relay (recommended)
 - **Dashboard** - Web UI for managing peers and networks
+- **Standalone Relay QUIC** - Optional UDP on the same port as TCP, with [TLS on the relay](charts/netbird/README.md#standalone-relay-transport)
 - **Multiple IDP Support** - Auth0, Google, Okta, Authentik, and more
 - **Persistent Storage** - SQLite or PostgreSQL backends
 - **Ingress Configuration** - HTTP and gRPC ingress support

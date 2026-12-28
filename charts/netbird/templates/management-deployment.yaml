@@ -49,7 +49,7 @@ spec:
         - name: {{ .Chart.Name }}-management
           securityContext:
             {{- toYaml .Values.management.securityContext | nindent 12 }}
-          image: "{{ .Values.management.image.repository }}:{{ .Values.management.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "netbird.image" (printf "%s:%v" .Values.management.image.repository (.Values.management.image.tag | default .Chart.AppVersion)) | quote }}
           imagePullPolicy: {{ .Values.management.image.pullPolicy }}
           {{- if or .Values.management.podCommand.args .Values.management.metrics.enabled }}
           args:

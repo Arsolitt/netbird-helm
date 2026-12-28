@@ -1,0 +1,13 @@
+# MUST fail the render (not the schema): the TCP and UDP ports in the same
+# relay Service cannot both be named quic.
+#
+# expect-error: relay.instances[0]: service.name
+server:
+  enabled: false
+relay:
+  instances:
+    - name: quic-name
+      service:
+        name: quic
+      quic:
+        enabled: true

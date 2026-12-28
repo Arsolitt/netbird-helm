@@ -1,0 +1,9 @@
+# MUST be rejected by the schema: a quoted "false" is truthy in the template
+# and would expose QUIC even though the operator disabled it.
+server:
+  enabled: false
+relay:
+  instances:
+    - name: quic-quoted
+      quic:
+        enabled: "false"

@@ -4,6 +4,8 @@
 {{ end -}}
 {{- $context := dict "root" $ "instance" $instance -}}
 {{- $strategy := $instance.strategy | default dict -}}
+{{- $quic := $instance.quic | default dict -}}
+{{- $containerPort := $instance.containerPort | default 33080 -}}
 {{- $stun := $instance.stun | default dict -}}
 {{- $metrics := $instance.metrics | default dict -}}
 apiVersion: apps/v1
@@ -55,12 +57,17 @@ spec:
         - name: {{ $.Chart.Name }}-relay-{{ $instance.name }}
           securityContext:
             {{- toYaml $.Values.relay.securityContext | nindent 12 }}
-          image: "{{ $.Values.relay.image.repository }}:{{ $.Values.relay.image.tag | default $.Chart.AppVersion }}"
+          image: {{ include "netbird.image" (printf "%s:%v" $.Values.relay.image.repository ($.Values.relay.image.tag | default $.Chart.AppVersion)) | quote }}
           imagePullPolicy: {{ $.Values.relay.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: {{ $instance.containerPort | default 33080 }}
+              containerPort: {{ $containerPort }}
               protocol: TCP
+            {{- if $quic.enabled }}
+            - name: quic
+              containerPort: {{ $containerPort }}
+              protocol: UDP
+            {{- end }}
             {{- if $metrics.enabled }}
             - name: metrics
               containerPort: {{ $metrics.port | default 9090 }}

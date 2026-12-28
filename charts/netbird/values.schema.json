@@ -961,6 +961,18 @@
         "service": {
           "$ref": "#/definitions/serviceSpec"
         },
+        "quic": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
         "stun": {
           "type": [
             "object",

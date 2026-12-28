@@ -569,16 +569,20 @@ relay:
   ## List of relay instances. Each instance gets its own Deployment, Service, STUN Service, and Ingress.
   ## The relay component is active when this list is non-empty; there is no `relay.enabled` switch.
   ## When `strategy` is omitted the relay Deployment uses `type: Recreate`.
-  ## Each instance that should actually run needs the env vars the upstream relay requires:
-  ## `NB_LISTEN_ADDRESS` (matching containerPort), `NB_EXPOSED_ADDRESS` and `NB_AUTH_SECRET` -
-  ## without them the relay container exits at startup. See charts/netbird/ci for working examples.
+  ## Set NB_LISTEN_ADDRESS to match containerPort, NB_EXPOSED_ADDRESS to the public address
+  ## and NB_AUTH_SECRET for legacy tokens. Omit the secret when NB_PEER_AUTH_REQUIRED is true.
+  ## Optional TLS policies in each instance's env: NB_RELAY_FORCE_TLS13 and NB_RELAY_FORCE_PQ_CONN.
+  ## These require TLS on the relay itself, not just on an HTTP ingress.
   ##
   ## @param relay.instances List of relay instance configurations.
+  ## @param relay.instances[].quic.enabled Expose UDP alongside TCP on the same Service port. Requires relay TLS. Defaults to false.
   ##
   instances: []
   #  - name: default
   #    replicaCount: 1
   #    containerPort: 33080
+  #    quic:
+  #      enabled: false
   #    metrics:
   #      enabled: false
   #      port: 9090
@@ -735,6 +739,7 @@ server:
     ##
     relays:
       addresses: []
+      ## @param server.config.relays.credentialsTTL External relay token lifetime, including signed peer tokens. Defaults to 12h; positive values below 1m are raised to 1m.
       credentialsTTL: ""
       secret: ""
     #  addresses:
@@ -1226,7 +1231,7 @@ dashboard:
     pullPolicy: IfNotPresent
 
     ## @param dashboard.image.tag image tag (immutable tags are recommended)
-    tag: "v2.101.0"
+    tag: "v2.104.0"
 
   ## @param dashboard.imagePullSecrets image pull secrets
   imagePullSecrets: []

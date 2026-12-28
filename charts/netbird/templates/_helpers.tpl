@@ -31,6 +31,22 @@ Create chart name and version as used by the chart label.
 {{- end }}
 
 {{/*
+Pin the upstream multi-platform images by exact reference. A different
+repository or tag must never inherit the digest of the chart default.
+*/}}
+{{- define "netbird.image" -}}
+{{- $digests := dict
+  "netbirdio/netbird-server:0.86.1" "f120af4a588bd4e7eb7531af9a92c510b8e98f18eda168bbf3d01e2818186479"
+  "netbirdio/management:0.86.1" "08eebbd2de1059559e44c40c90fb5e47e381cd8b3eb6167854a5b82d164f8874"
+  "netbirdio/signal:0.86.1" "3ea8739dc2c0de8a6b00968d3c40795e5251afa97192a70079dc7e775d090ee8"
+  "netbirdio/relay:0.86.1" "f97bb060b062977c20259df7139a4c5a561c17de35e6ebbc43aa5d8d09dffc16"
+  "netbirdio/dashboard:v2.104.0" "45b05550f40e9c77843fd5c9d17f33a64274f0e89072296a078b9ebb6655b26c"
+-}}
+{{- . -}}
+{{- with index $digests . }}@sha256:{{ . }}{{ end -}}
+{{- end -}}
+
+{{/*
 Common labels
 */}}
 {{- define "netbird.common.labels" -}}

@@ -27,7 +27,7 @@ netbird-helm/
 │   ├── dependabot.yml             # weekly, grouped GitHub Actions updates
 │   └── PULL_REQUEST_TEMPLATE.md   # what changed / how it was verified / checklist
 ├── charts/netbird/                # the chart
-│   ├── Chart.yaml                 # name netbird, version 3.5.0, appVersion 0.85.0
+│   ├── Chart.yaml                 # chart metadata, release version and NetBird appVersion
 │   ├── values.yaml                # defaults
 │   ├── values.schema.json         # applied by every helm command
 │   ├── README.md                  # canonical value reference; ships inside the packaged chart
@@ -100,10 +100,7 @@ to contain:
 The `# expect-error:` line is read with `sed -n 's/^# expect-error: //p'`, so it must start at
 column 1, and the job matches it with `grep -qF` against the combined render output - renaming a
 value inside a template's `fail` message therefore breaks the fixture loudly instead of silently.
-The chart's current cross-value rules live in `charts/netbird/templates/00-validations.yaml`: the
-deployment-mode exclusivity (`server` versus `management`/`signal`), and the relay instance list
-(`relay.instances` must be a list, every entry needs a `name`, names must be unique, `stun.enabled`
-needs `stun.ports`).
+The chart checks deployment modes, peer authentication and relay instances in `charts/netbird/templates/00-validations.yaml`. Each relay needs a unique name. STUN requires a nonempty port list. Enabling QUIC reserves the `quic` Service port name and the relay's UDP listener port, which cannot also serve STUN.
 
 Every check fails closed:
 
@@ -386,6 +383,7 @@ Two packaging rules apply to everything under `ci/`:
 | Env vars | three patterns: plain `env` map, `envFromSecret` shorthand (`VAR: secretName/secretKey`), and raw `envRaw` entries |
 | Pins | Nothing uses `@latest`: the workflow `env:` block pins Helm, kubeconform (+ sha256), chart-releaser, the Kubernetes versions and the CRDs-catalog commit; Dependabot bumps the GitHub Actions only |
 | Version and tags | the tag carries the version: `hack/release.sh <version>` creates it, and the release job records it in `charts/netbird/Chart.yaml` on `main` afterwards; `appVersion` is updated in a pull request when the NetBird version changes |
+| Image updates | Update `appVersion` and `dashboard.image.tag` together with the matching multi-platform index digests in `netbird.image` in `templates/_helpers.tpl`. Check that a different repository or tag renders without the upstream digest. |
 | Documentation | the repository's prose is English - `values.yaml` comments, `charts/netbird/README.md`, `CHANGELOG.md`, `ci/` fixture header comments - and every fixture header explains why the fixture exists |
 
 The pull request template asks for what changed, how it was verified, and a checklist: lint passes,

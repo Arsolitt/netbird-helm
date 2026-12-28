@@ -25,12 +25,14 @@ relay:
         port: 9090
       service:
         type: ClusterIP
-        port: 33080
+        port: 443
         name: http
         annotations:
           ci.example.com/component: relay-primary
         externalIPs:
           - 203.0.113.11
+      quic:
+        enabled: true
       stun:
         enabled: true
         hostPort: true

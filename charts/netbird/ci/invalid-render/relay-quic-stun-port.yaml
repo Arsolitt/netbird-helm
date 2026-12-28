@@ -1,0 +1,16 @@
+# MUST fail the render (not the schema): QUIC and STUN would bind the same
+# UDP port even though one value is a string and the other is an integer.
+#
+# expect-error: relay.instances[0]: stun.ports
+server:
+  enabled: false
+relay:
+  instances:
+    - name: quic-stun
+      containerPort: 33443
+      quic:
+        enabled: true
+      stun:
+        enabled: true
+        ports:
+          - "33443"
